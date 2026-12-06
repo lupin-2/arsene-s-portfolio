@@ -1,4 +1,4 @@
-name: Verify portfolio build
+name: Deploy portfolio to GitHub Pages
 
 on:
   push:
@@ -7,13 +7,18 @@ on:
 
 permissions:
   contents: read
+  pages: write
+  id-token: write
 
 concurrency:
-  group: portfolio-build
+  group: pages
   cancel-in-progress: true
 
 jobs:
   build:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -26,3 +31,10 @@ jobs:
         run: npm install
       - name: Build website
         run: npm run build
+      - name: Upload production site
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
